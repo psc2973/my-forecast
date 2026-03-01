@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q2 2026 Pipeline & Forecast — Uniform</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #6366f1;
+    --accent2: #818cf8;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --orange: #f97316;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --muted2: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.6; }
+
+  .page { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
+
+  /* HEADER */
+  .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 36px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .header-left h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  .header-left .subtitle { color: var(--muted2); font-size: 13px; margin-top: 4px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: var(--muted2); }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* SECTION */
+  .section { margin-bottom: 40px; }
+  .section-title { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+
+  /* METRIC CARDS */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .metric-card .label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .metric-card .value { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .metric-card .sub { font-size: 12px; color: var(--muted2); margin-top: 4px; }
+  .metric-card.accent { border-color: var(--accent); background: linear-gradient(135deg, #1a1d27 0%, #1e1f3a 100%); }
+  .metric-card.green { border-color: #166534; }
+  .metric-card.yellow { border-color: #713f12; }
+  .metric-card.red { border-color: #7f1d1d; }
+
+  /* FORECAST SCENARIOS */
+  .forecast-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .forecast-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+  .forecast-card.best { border-color: #166534; }
+  .forecast-card.likely { border-color: var(--accent); background: linear-gradient(135deg, #1a1d27 0%, #1e1f3a 100%); }
+  .forecast-card.worst { border-color: #7f1d1d; }
+  .forecast-card .scenario { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .best .scenario { color: var(--green); }
+  .likely .scenario { color: var(--accent2); }
+  .worst .scenario { color: var(--red); }
+  .forecast-card .amount { font-size: 32px; font-weight: 700; letter-spacing: -1px; margin-bottom: 4px; }
+  .forecast-card .desc { font-size: 12px; color: var(--muted2); }
+
+  /* CHARTS */
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .chart-card h3 { font-size: 13px; font-weight: 600; margin-bottom: 16px; color: var(--muted2); }
+
+  /* STAGE BARS */
+  .stage-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .stage-bar-row .stage-label { width: 140px; font-size: 12px; color: var(--muted2); flex-shrink: 0; }
+  .stage-bar-row .bar-track { flex: 1; background: var(--surface2); border-radius: 4px; height: 20px; overflow: hidden; }
+  .stage-bar-row .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; white-space: nowrap; transition: width 0.6s ease; }
+  .stage-bar-row .meta { width: 120px; text-align: right; font-size: 12px; color: var(--muted2); flex-shrink: 0; }
+  .stage-bar-row .count { width: 40px; text-align: right; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+
+  /* MONTH BARS */
+  .month-chart { display: flex; align-items: flex-end; gap: 16px; height: 120px; padding-top: 12px; }
+  .month-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .month-bar { width: 100%; border-radius: 6px 6px 0 0; min-height: 4px; }
+  .month-label { font-size: 11px; color: var(--muted2); }
+  .month-value { font-size: 11px; font-weight: 600; }
+
+  /* OWNER TABLE */
+  .owner-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .owner-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .owner-card .owner-name { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  .owner-card .owner-stats { display: flex; gap: 16px; }
+  .owner-card .stat { }
+  .owner-card .stat .val { font-size: 15px; font-weight: 700; }
+  .owner-card .stat .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+  /* DEAL TABLE */
+  .deal-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .deal-table th { text-align: left; padding: 10px 12px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .deal-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .deal-table tr:last-child td { border-bottom: none; }
+  .deal-table tr:hover td { background: var(--surface2); }
+  .deal-table a { color: var(--accent2); text-decoration: none; }
+  .deal-table a:hover { text-decoration: underline; }
+
+  /* STAGE PILL */
+  .stage-pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .stage-s0 { background: #1e293b; color: #94a3b8; }
+  .stage-s1 { background: #1e3a5f; color: #60a5fa; }
+  .stage-s2 { background: #1e3a2f; color: #4ade80; }
+  .stage-s3 { background: #3a2a00; color: #fbbf24; }
+  .stage-s4 { background: #3a1a00; color: #fb923c; }
+  .stage-s5 { background: #1a3a1a; color: #86efac; }
+
+  /* RISK PILL */
+  .risk-stale { background: #3a1a00; color: #fb923c; display: inline-block; padding: 2px 7px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+  .risk-noamt { background: #3a1a3a; color: #c084fc; display: inline-block; padding: 2px 7px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+  .risk-ok { color: var(--muted); font-size: 12px; }
+
+  /* PRIORITY CARDS */
+  .priority-list { display: flex; flex-direction: column; gap: 12px; }
+  .priority-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; align-items: flex-start; gap: 14px; }
+  .priority-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+  .priority-card .deal-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .priority-card .deal-title a { color: var(--text); text-decoration: none; }
+  .priority-card .deal-title a:hover { color: var(--accent2); }
+  .priority-card .deal-meta { color: var(--muted2); font-size: 12px; margin-bottom: 6px; }
+  .priority-card .deal-action { font-size: 12px; color: var(--accent2); }
+  .priority-card .deal-amount { margin-left: auto; font-weight: 700; font-size: 16px; color: var(--green); white-space: nowrap; flex-shrink: 0; }
+
+  /* RISK FLAGS */
+  .risk-section { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .risk-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .risk-card.danger { border-color: #7f1d1d; }
+  .risk-card.warn { border-color: #713f12; }
+  .risk-card h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .risk-card.danger h3 { color: var(--red); }
+  .risk-card.warn h3 { color: var(--orange); }
+  .risk-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .risk-row:last-child { border-bottom: none; }
+  .risk-row .rname { font-size: 12px; flex: 1; }
+  .risk-row .rname a { color: var(--muted2); text-decoration: none; }
+  .risk-row .rname a:hover { color: var(--accent2); }
+  .risk-row .rbadge { flex-shrink: 0; }
+  .risk-row .ramt { font-size: 12px; font-weight: 600; color: var(--muted2); flex-shrink: 0; width: 70px; text-align: right; }
+
+  /* HEALTH SCORE */
+  .health-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .health-dim { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+  .health-dim .score { font-size: 28px; font-weight: 700; }
+  .health-dim .score-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .health-dim .dim-name { font-size: 12px; font-weight: 600; margin-top: 8px; }
+
+  /* PROB BADGE */
+  .prob { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+  .prob-high { background: #166534; color: #86efac; }
+  .prob-mid { background: #3a2a00; color: #fbbf24; }
+  .prob-low { background: #1e293b; color: #94a3b8; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  .text-green { color: var(--green); }
+  .text-yellow { color: var(--yellow); }
+  .text-red { color: var(--red); }
+  .text-orange { color: var(--orange); }
+  .text-muted { color: var(--muted2); }
+
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 16px; }
+  .tab { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; color: var(--muted2); }
+  .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .tab:hover:not(.active) { border-color: var(--border); color: var(--text); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .next-step { font-size: 11px; color: var(--muted); max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Q2 2026 Pipeline &amp; Forecast</h1>
+      <div class="subtitle">April 1 – June 30, 2026 &nbsp;·&nbsp; 44 deals &nbsp;·&nbsp; Pulled live from HubSpot &nbsp;·&nbsp; Generated March 1, 2026</div>
+    </div>
+    <span class="badge"><span class="dot"></span> Live HubSpot Data</span>
+  </div>
+
+  <!-- FORECAST SCENARIOS -->
+  <div class="section">
+    <div class="section-title">Forecast Scenarios</div>
+    <div class="forecast-grid">
+      <div class="forecast-card best">
+        <div class="scenario">Best Case</div>
+        <div class="amount text-green">$1,187,550</div>
+        <div class="desc">All S3+ close; strong conversion from S1/S2</div>
+      </div>
+      <div class="forecast-card likely">
+        <div class="scenario">Likely / Weighted</div>
+        <div class="amount" style="color:var(--accent2)">$529,700</div>
+        <div class="desc">Stage probability-weighted &nbsp;·&nbsp; Most realistic view</div>
+      </div>
+      <div class="forecast-card worst">
+        <div class="scenario">Worst Case</div>
+        <div class="amount text-red">$282,150</div>
+        <div class="desc">Low conversion across all stages</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP METRICS -->
+  <div class="section">
+    <div class="section-title">Pipeline Summary</div>
+    <div class="metrics">
+      <div class="metric-card accent">
+        <div class="label">Total Pipeline</div>
+        <div class="value">$2.98M</div>
+        <div class="sub">44 open deals</div>
+      </div>
+      <div class="metric-card green">
+        <div class="label">Commit (S3. Proposal+)</div>
+        <div class="value text-green">$372K</div>
+        <div class="sub">5 deals in proposal stage</div>
+      </div>
+      <div class="metric-card yellow">
+        <div class="label">Stale Deals</div>
+        <div class="value text-yellow">12</div>
+        <div class="sub">14+ days without activity</div>
+      </div>
+      <div class="metric-card red">
+        <div class="label">Missing Amount</div>
+        <div class="value text-red">11</div>
+        <div class="sub">Deals with $0 value</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIPELINE HEALTH SCORE -->
+  <div class="section">
+    <div class="section-title">Pipeline Health Score &nbsp;<span style="font-size:18px;font-weight:700;color:var(--yellow)">54 / 100</span></div>
+    <div class="health-grid">
+      <div class="health-dim">
+        <div class="score text-green">16<span style="font-size:14px;color:var(--muted)">/25</span></div>
+        <div class="dim-name">Stage Progression</div>
+        <div class="score-label">No S4/S5 deals; all pipeline in early stages</div>
+      </div>
+      <div class="health-dim">
+        <div class="score text-yellow">13<span style="font-size:14px;color:var(--muted)">/25</span></div>
+        <div class="dim-name">Activity Recency</div>
+        <div class="score-label">12 deals silent 14+ days (27% of pipeline)</div>
+      </div>
+      <div class="health-dim">
+        <div class="score text-green">18<span style="font-size:14px;color:var(--muted)">/25</span></div>
+        <div class="dim-name">Close Date Accuracy</div>
+        <div class="score-label">All dates set; heavy back-loading to June</div>
+      </div>
+      <div class="health-dim">
+        <div class="score text-red">7<span style="font-size:14px;color:var(--muted)">/25</span></div>
+        <div class="dim-name">Data Completeness</div>
+        <div class="score-label">11 deals missing deal value (25%)</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PIPELINE SHAPE -->
+  <div class="section">
+    <div class="section-title">Pipeline Shape</div>
+    <div class="charts-row">
+      <!-- BY STAGE -->
+      <div class="chart-card">
+        <h3>By Stage</h3>
+        <div class="stage-bar-row">
+          <div class="stage-label"><span class="stage-pill stage-s0">S0. Meeting Held</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:8.7%;background:#334155;">12</div></div>
+          <div class="meta">$260K</div>
+          <div class="count">12</div>
+        </div>
+        <div class="stage-bar-row">
+          <div class="stage-label"><span class="stage-pill stage-s1">S1. Qualified</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:46.8%;background:#1d4ed8;">16</div></div>
+          <div class="meta">$1.397M</div>
+          <div class="count">16</div>
+        </div>
+        <div class="stage-bar-row">
+          <div class="stage-label"><span class="stage-pill stage-s2">S2. Validation</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:32%;background:#15803d;">11</div></div>
+          <div class="meta">$955K</div>
+          <div class="count">11</div>
+        </div>
+        <div class="stage-bar-row">
+          <div class="stage-label"><span class="stage-pill stage-s3">S3. Proposal</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:12.5%;background:#b45309;">5</div></div>
+          <div class="meta">$372K</div>
+          <div class="count">5</div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <p style="font-size:12px;color:var(--muted2);">⚠️ <strong style="color:var(--yellow)">Heavy early-stage weighting.</strong> 64% of pipeline value sits in S0–S1. Only 5 deals at proposal stage. Push S2 opportunities through to proposal to improve weighted forecast.</p>
+        </div>
+      </div>
+
+      <!-- BY MONTH -->
+      <div class="chart-card">
+        <h3>By Close Month</h3>
+        <div style="display:flex;gap:24px;margin-bottom:16px;">
+          <div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">April</div>
+            <div style="font-size:20px;font-weight:700;">$427K</div>
+            <div style="font-size:11px;color:var(--muted2);">6 deals · $109K wtd</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">May</div>
+            <div style="font-size:20px;font-weight:700;">$1.27M</div>
+            <div style="font-size:11px;color:var(--muted2);">15 deals · $260K wtd</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">June</div>
+            <div style="font-size:20px;font-weight:700;">$1.29M</div>
+            <div style="font-size:11px;color:var(--muted2);">23 deals · $161K wtd</div>
+          </div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;overflow:hidden;height:12px;display:flex;">
+          <div style="width:14.3%;background:#6366f1;" title="April"></div>
+          <div style="width:42.5%;background:#818cf8;" title="May"></div>
+          <div style="width:43.1%;background:#a5b4fc;" title="June"></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:8px;">
+          <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted2);"><span style="width:8px;height:8px;border-radius:2px;background:#6366f1;display:inline-block;"></span>Apr</div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted2);"><span style="width:8px;height:8px;border-radius:2px;background:#818cf8;display:inline-block;"></span>May</div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted2);"><span style="width:8px;height:8px;border-radius:2px;background:#a5b4fc;display:inline-block;"></span>Jun</div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <p style="font-size:12px;color:var(--muted2);">⚠️ <strong style="color:var(--yellow)">Back-loaded quarter.</strong> 53% of deal count and 43% of value closes in June — often a sign of optimistic forecasting. April is particularly thin with only 6 deals.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BY OWNER -->
+  <div class="section">
+    <div class="section-title">By Rep</div>
+    <div class="owner-grid">
+      <div class="owner-card">
+        <div class="owner-name">Ben Smyrlian</div>
+        <div class="owner-stats">
+          <div class="stat"><div class="val">13</div><div class="lbl">Deals</div></div>
+          <div class="stat"><div class="val">$1.00M</div><div class="lbl">Pipeline</div></div>
+          <div class="stat"><div class="val text-green">$222K</div><div class="lbl">Weighted</div></div>
+        </div>
+      </div>
+      <div class="owner-card">
+        <div class="owner-name">John Prachar</div>
+        <div class="owner-stats">
+          <div class="stat"><div class="val">23</div><div class="lbl">Deals</div></div>
+          <div class="stat"><div class="val">$1.47M</div><div class="lbl">Pipeline</div></div>
+          <div class="stat"><div class="val text-green">$195K</div><div class="lbl">Weighted</div></div>
+        </div>
+      </div>
+      <div class="owner-card">
+        <div class="owner-name">Jan Brigsted</div>
+        <div class="owner-stats">
+          <div class="stat"><div class="val">2</div><div class="lbl">Deals</div></div>
+          <div class="stat"><div class="val">$195K</div><div class="lbl">Pipeline</div></div>
+          <div class="stat"><div class="val text-green">$78K</div><div class="lbl">Weighted</div></div>
+        </div>
+      </div>
+      <div class="owner-card">
+        <div class="owner-name">Tony Frattaroli</div>
+        <div class="owner-stats">
+          <div class="stat"><div class="val">2</div><div class="lbl">Deals</div></div>
+          <div class="stat"><div class="val">$247K</div><div class="lbl">Pipeline</div></div>
+          <div class="stat"><div class="val text-yellow">$25K</div><div class="lbl">Weighted</div></div>
+        </div>
+      </div>
+      <div class="owner-card">
+        <div class="owner-name">Patrick Coyne</div>
+        <div class="owner-stats">
+          <div class="stat"><div class="val">2</div><div class="lbl">Deals</div></div>
+          <div class="stat"><div class="val">$70K</div><div class="lbl">Pipeline</div></div>
+          <div class="stat"><div class="val text-yellow">$11K</div><div class="lbl">Weighted</div></div>
+        </div>
+      </div>
+      <div class="owner-card">
+        <div class="owner-name">Eddie Brin</div>
+        <div class="owner-stats">
+          <div class="stat"><div class="val">2</div><div class="lbl">Deals</div></div>
+          <div class="stat"><div class="val text-red">$0</div><div class="lbl">Pipeline</div></div>
+          <div class="stat"><div class="val text-red">$0</div><div class="lbl">Weighted</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding:12px 16px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
+      <p style="font-size:12px;color:var(--muted2);">⚠️ <strong style="color:var(--orange)">Concentration risk:</strong> John Prachar owns 52% of all deals but his weighted conversion is low (13% yield). Eddie Brin's Q2 deals carry $0 in estimated value — amounts need to be entered.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- COMMIT DEALS -->
+  <div class="section">
+    <div class="section-title">Commit Deals — S3. Proposal (5 deals · $372K)</div>
+    <div class="priority-list">
+      <div class="priority-card">
+        <div class="priority-num">1</div>
+        <div style="flex:1">
+          <div class="deal-title"><a href="https://app.hubspot.com/contacts/7739361/deal/48988132427" target="_blank">A-MAX Auto Insurance</a></div>
+          <div class="deal-meta">Ben Smyrlian &nbsp;·&nbsp; Close: May 29 &nbsp;·&nbsp; 50% probability &nbsp;·&nbsp; Active 5 days ago</div>
+          <div class="deal-action">Next: Client paused CMS eval 2–4 weeks — set a hard re-engagement date for mid-March.</div>
+        </div>
+        <div class="deal-amount">$175K</div>
+      </div>
+      <div class="priority-card">
+        <div class="priority-num">2</div>
+        <div style="flex:1">
+          <div class="deal-title"><a href="https://app.hubspot.com/contacts/7739361/deal/53503878145" target="_blank">Lundbeck Corp License (Valtech)</a></div>
+          <div class="deal-meta">Jan Brigsted &nbsp;·&nbsp; Close: Apr 8 &nbsp;·&nbsp; 50% probability &nbsp;·&nbsp; Active today</div>
+          <div class="deal-action">⚡ Closes in <strong>38 days</strong> — internal approval in progress. Get a verbal commitment or push date now.</div>
+        </div>
+        <div class="deal-amount">$130K</div>
+      </div>
+      <div class="priority-card">
+        <div class="priority-num">3</div>
+        <div style="flex:1">
+          <div class="deal-title"><a href="https://app.hubspot.com/contacts/7739361/deal/42228333396" target="_blank">VyStar Credit Union</a></div>
+          <div class="deal-meta">Ben Smyrlian &nbsp;·&nbsp; Close: Jun 26 &nbsp;·&nbsp; 50% probability &nbsp;·&nbsp; Active 1 day ago</div>
+          <div class="deal-action">Next: POC revisit in Feb — confirm timeline and move toward contract language.</div>
+        </div>
+        <div class="deal-amount">$45K</div>
+      </div>
+      <div class="priority-card">
+        <div class="priority-num">4</div>
+        <div style="flex:1">
+          <div class="deal-title"><a href="https://app.hubspot.com/contacts/7739361/deal/54223739992" target="_blank">Life Extension</a></div>
+          <div class="deal-meta">Ben Smyrlian &nbsp;·&nbsp; Close: Apr 1 &nbsp;·&nbsp; 50% probability &nbsp;·&nbsp; Active 2 days ago</div>
+          <div class="deal-action">⚡ Closes in <strong>31 days</strong>. PO discussion underway — confirm next formal step and decision timeline immediately.</div>
+        </div>
+        <div class="deal-amount">$12K</div>
+      </div>
+      <div class="priority-card">
+        <div class="priority-num">5</div>
+        <div style="flex:1">
+          <div class="deal-title"><a href="https://app.hubspot.com/contacts/7739361/deal/40664468287" target="_blank">Sentry Insurance Group</a></div>
+          <div class="deal-meta">Patrick Coyne &nbsp;·&nbsp; Close: May 29 &nbsp;·&nbsp; 50% probability &nbsp;·&nbsp; Active 2 days ago</div>
+          <div class="deal-action">Next: Awaiting feedback from Trent on proposal. Follow up this week.</div>
+        </div>
+        <div class="deal-amount">$10K</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- RISK FLAGS -->
+  <div class="section">
+    <div class="section-title">Risk Flags</div>
+    <div class="risk-section">
+      <!-- STALE DEALS -->
+      <div class="risk-card danger">
+        <h3>⏸ Stale — 14+ Days No Activity (12 deals)</h3>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/41605770558" target="_blank">ATP Tour</a> <span style="color:var(--muted);font-size:11px;">· Ben Smyrlian · S1</span></div><span class="risk-stale">26d</span><div class="ramt">$150K</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/47966158954" target="_blank">Bank of Nova Scotia</a> <span style="color:var(--muted);font-size:11px;">· John Prachar · S0</span></div><span class="risk-stale">26d</span><div class="ramt">$160K</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/43264134031" target="_blank">SickKids Hospital</a> <span style="color:var(--muted);font-size:11px;">· John Prachar · S0</span></div><span class="risk-stale">26d</span><div class="ramt">$100K</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/30038504570" target="_blank">RBC (Direct)</a> <span style="color:var(--muted);font-size:11px;">· John Prachar · S1</span></div><span class="risk-stale">18d</span><div class="ramt">$90K</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/28354339328" target="_blank">James Hardie Industries</a> <span style="color:var(--muted);font-size:11px;">· Patrick Coyne · S1</span></div><span class="risk-stale">17d</span><div class="ramt">$60K</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/38847216270" target="_blank">Bausch &amp; Lomb (SAP)</a> <span style="color:var(--muted);font-size:11px;">· John Prachar · S1</span></div><span class="risk-stale">22d</span><div class="ramt">$0</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/54263748974" target="_blank">lululemon</a> <span style="color:var(--muted);font-size:11px;">· John Prachar · S0</span></div><span class="risk-stale">15d</span><div class="ramt">$0</div></div>
+        <div style="padding-top:10px;font-size:11px;color:var(--muted2);">+ 5 more stale $0 deals (AmerCareRoyal, Synchrony, Mondelez, Oto Lawn, Blue Buffalo)</div>
+      </div>
+      <!-- MISSING AMOUNTS -->
+      <div class="risk-card warn">
+        <h3>💰 Missing Deal Value (11 deals)</h3>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/55978739201" target="_blank">BOK Financial</a> <span style="color:var(--muted);font-size:11px;">· Eddie Brin</span></div><span class="risk-noamt">S0</span><div class="ramt">May 11</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/54263748974" target="_blank">lululemon</a> <span style="color:var(--muted);font-size:11px;">· John Prachar</span></div><span class="risk-noamt">S0</span><div class="ramt">Jun 26</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/54011027072" target="_blank">Spraying Systems Co.</a> <span style="color:var(--muted);font-size:11px;">· Eddie Brin</span></div><span class="risk-noamt">S0</span><div class="ramt">Apr 15</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/45664149761" target="_blank">TELUS SMB</a> <span style="color:var(--muted);font-size:11px;">· John Prachar</span></div><span class="risk-noamt">S0</span><div class="ramt">May 29</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/38847216270" target="_blank">Bausch &amp; Lomb (SAP)</a> <span style="color:var(--muted);font-size:11px;">· John Prachar</span></div><span class="risk-noamt">S1</span><div class="ramt">Jun 19</div></div>
+        <div class="risk-row"><div class="rname"><a href="https://app.hubspot.com/contacts/7739361/deal/40748497183" target="_blank">EL Tiempo Casa Editorial</a> <span style="color:var(--muted);font-size:11px;">· Ben Smyrlian</span></div><span class="risk-noamt">S0</span><div class="ramt">Jun 26</div></div>
+        <div style="padding-top:10px;font-size:11px;color:var(--muted2);">+ 5 more (AmerCareRoyal, Synchrony, Mondelez, SNHU, Blue Buffalo) — all $0, all John Prachar / Eddie Brin</div>
+        <div style="margin-top:10px;padding:8px 10px;background:var(--surface2);border-radius:6px;">
+          <p style="font-size:11px;color:var(--orange);">Action: Require deal values on all S0+ deals. These inflate deal count without contributing to any forecast.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PRIORITY ACTIONS -->
+  <div class="section">
+    <div class="section-title">Priority Actions This Week</div>
+    <div class="priority-list">
+      <div class="priority-card" style="border-color:var(--red);">
+        <div class="priority-num" style="background:var(--red);">!</div>
+        <div style="flex:1">
+          <div class="deal-title">Close Lundbeck &amp; Life Extension — both expire in April</div>
+          <div class="deal-meta">Jan Brigsted / Ben Smyrlian &nbsp;·&nbsp; $142K combined</div>
+          <div class="deal-action">Lundbeck closes Apr 8 and is awaiting internal approval. Life Extension closes Apr 1 with PO discussion active. These are your two nearest-term commitments — get verbal closes this week.</div>
+        </div>
+        <div class="deal-amount text-red">$142K</div>
+      </div>
+      <div class="priority-card" style="border-color:var(--orange);">
+        <div class="priority-num" style="background:var(--orange);">2</div>
+        <div style="flex:1">
+          <div class="deal-title">Re-engage 26-day stale deals (John Prachar / Ben Smyrlian)</div>
+          <div class="deal-meta">ATP Tour ($150K), Bank of Nova Scotia ($160K), SickKids ($100K), RBC ($90K)</div>
+          <div class="deal-action">Four deals over $90K each have had zero activity in 26 days. These are at risk of dying. Reach out this week or downgrade / remove from Q2 forecast.</div>
+        </div>
+        <div class="deal-amount text-orange">$500K</div>
+      </div>
+      <div class="priority-card" style="border-color:var(--yellow);">
+        <div class="priority-num" style="background:var(--yellow);color:#000;">3</div>
+        <div style="flex:1">
+          <div class="deal-title">Push TJX ($192K) and Caterpillar ($160K) to S2. Validation</div>
+          <div class="deal-meta">Tony Frattaroli / John Prachar</div>
+          <div class="deal-action">TJX RFP submitted Feb 27 — demo selection expected Mar 6. Caterpillar moved to Q2 with May 1 target. Both are large S1 deals ready for deeper qualification. Stage them up.</div>
+        </div>
+        <div class="deal-amount text-yellow">$352K</div>
+      </div>
+      <div class="priority-card">
+        <div class="priority-num" style="background:var(--muted);">4</div>
+        <div style="flex:1">
+          <div class="deal-title">Enter deal values on 11 $0 deals — Eddie Brin &amp; John Prachar</div>
+          <div class="deal-meta">Hygiene — affects all forecast accuracy</div>
+          <div class="deal-action">BOK Financial, lululemon, Spraying Systems, TELUS, Bausch &amp; Lomb, and 6 others have no deal value entered. Even rough estimates will improve weighted forecast by an estimated $50–200K.</div>
+        </div>
+        <div class="deal-amount text-muted">Hygiene</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- FULL DEAL TABLE -->
+  <div class="section">
+    <div class="section-title">All 44 Q2 Deals</div>
+    <div class="tab-bar">
+      <div class="tab active" onclick="showTab('all')">All Deals</div>
+      <div class="tab" onclick="showTab('proposal')">Proposal (5)</div>
+      <div class="tab" onclick="showTab('validation')">Validation (11)</div>
+      <div class="tab" onclick="showTab('qualified')">Qualified (16)</div>
+      <div class="tab" onclick="showTab('meeting')">Meeting Held (12)</div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="deal-table">
+        <thead>
+          <tr>
+            <th>Deal</th>
+            <th>Owner</th>
+            <th>Stage</th>
+            <th>Amount</th>
+            <th>Weighted</th>
+            <th>Close</th>
+            <th>Activity</th>
+            <th>Next Step</th>
+          </tr>
+        </thead>
+        <tbody id="deal-tbody">
+          <!-- All deals populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>Q2 2026 Pipeline &amp; Forecast &nbsp;·&nbsp; Uniform &nbsp;·&nbsp; Data from HubSpot (Portal 7739361) &nbsp;·&nbsp; Generated March 1, 2026 by Claude</footer>
+</div>
+
+<script>
+const deals = [
+  {name:"A-MAX Auto Insurance",id:48988132427,owner:"Ben Smyrlian",stage:"S3. Proposal",amount:175000,weighted:87500,close:"May 29",stale:5,next:"Client paused CMS eval 2–4 weeks — re-engage mid-March"},
+  {name:"Lundbeck Corp License (Valtech)",id:53503878145,owner:"Jan Brigsted",stage:"S3. Proposal",amount:130000,weighted:65000,close:"Apr 08",stale:0,next:"Internal approval in progress — get verbal commit"},
+  {name:"VyStar Credit Union",id:42228333396,owner:"Ben Smyrlian",stage:"S3. Proposal",amount:45000,weighted:22500,close:"Jun 26",stale:1,next:"POC revisit in Feb — confirm timeline"},
+  {name:"Life Extension",id:54223739992,owner:"Ben Smyrlian",stage:"S3. Proposal",amount:12000,weighted:6000,close:"Apr 01",stale:2,next:"PO discussion underway — confirm decision timeline"},
+  {name:"Sentry Insurance Group",id:40664468287,owner:"Patrick Coyne",stage:"S3. Proposal",amount:10000,weighted:5000,close:"May 29",stale:2,next:"Awaiting feedback from Trent on proposal"},
+  {name:"Caterpillar - Rental (Direct)",id:48172208032,owner:"John Prachar",stage:"S2. Validation",amount:160000,weighted:32000,close:"May 22",stale:1,next:"Moving to Q2, May 1st project. Discovery 11.6.25"},
+  {name:"DigiKey - New Business",id:37543604291,owner:"John Prachar",stage:"S2. Validation",amount:160000,weighted:32000,close:"May 22",stale:1,next:"Security assessment followed by MACH chat"},
+  {name:"WSP (Tali Talent / Arke)",id:36852897328,owner:"John Prachar",stage:"S2. Validation",amount:110000,weighted:22000,close:"May 22",stale:1,next:"Internal restructuring, POC likely Q1"},
+  {name:"RVO Health",id:48791342727,owner:"Ben Smyrlian",stage:"S2. Validation",amount:100000,weighted:20000,close:"May 29",stale:8,next:"Note to Ryan seeking 2026 plans"},
+  {name:"Joybird",id:50331770408,owner:"Ben Smyrlian",stage:"S2. Validation",amount:95000,weighted:19000,close:"Apr 30",stale:1,next:"Left voicemail for Carolanne"},
+  {name:"Mohawk College (9thCO)",id:41182101631,owner:"John Prachar",stage:"S2. Validation",amount:90000,weighted:18000,close:"Jun 26",stale:2,next:"9thCO no longer part of RFP"},
+  {name:"Norgine (ViSeven)",id:55113401181,owner:"Jan Brigsted",stage:"S2. Validation",amount:65000,weighted:13000,close:"Jun 11",stale:0,next:"Demo went well, awaiting feedback"},
+  {name:"AEGIS Insurance (Ciberspring)",id:49779231521,owner:"John Prachar",stage:"S2. Validation",amount:55000,weighted:11000,close:"May 15",stale:0,next:"AEGIS to supply use cases; had pricing call"},
+  {name:"Bank Tennessee (Arkane Digital)",id:39105556823,owner:"Ben Smyrlian",stage:"S2. Validation",amount:50000,weighted:10000,close:"Jun 26",stale:2,next:"Note to Julia seeking time to connect"},
+  {name:"Atlas Travel & Tech Group",id:44134159157,owner:"Ben Smyrlian",stage:"S2. Validation",amount:40000,weighted:8000,close:"Jun 26",stale:2,next:"Site outdated, not attracting buyers"},
+  {name:"Penn Foster Uniform P13N (Veracity)",id:13410920449,owner:"John Prachar",stage:"S2. Validation",amount:30000,weighted:6000,close:"Jun 19",stale:1,next:"CMS re-platform within 18 months"},
+  {name:"TJX - New Deal",id:54380647863,owner:"Tony Frattaroli",stage:"S1. Qualified",amount:192000,weighted:19200,close:"Jun 19",stale:0,next:"RFP submitted Feb 27, demo selection Mar 6"},
+  {name:"U.S. Bank",id:53695368559,owner:"John Prachar",stage:"S1. Qualified",amount:150000,weighted:15000,close:"Jun 26",stale:0,next:"Disco with SVP Digital Products"},
+  {name:"ATP Tour",id:41605770558,owner:"Ben Smyrlian",stage:"S1. Qualified",amount:150000,weighted:15000,close:"May 22",stale:26,next:"No activity since Dec — needs re-engagement"},
+  {name:"Consolidated Electrical (RDA)",id:46557838944,owner:"John Prachar",stage:"S1. Qualified",amount:100000,weighted:10000,close:"Apr 24",stale:0,next:"RDA speaking with them on Sitecore migration"},
+  {name:"Waste Management",id:42228366196,owner:"Ben Smyrlian",stage:"S1. Qualified",amount:100000,weighted:10000,close:"May 29",stale:2,next:"Note to Chintan"},
+  {name:"Weatherford",id:38335569787,owner:"Ben Smyrlian",stage:"S1. Qualified",amount:100000,weighted:10000,close:"Jun 26",stale:2,next:"Note to Luis seeking time"},
+  {name:"Snyder Brothers (Veracity)",id:51514756406,owner:"John Prachar",stage:"S1. Qualified",amount:90000,weighted:9000,close:"Apr 17",stale:0,next:"Veracity presenting page designs in Jan"},
+  {name:"VF Corporation",id:40981993767,owner:"Ben Smyrlian",stage:"S1. Qualified",amount:90000,weighted:9000,close:"Jun 19",stale:8,next:"Note to Adam seeking reconnect"},
+  {name:"RBC (Direct)",id:30038504570,owner:"John Prachar",stage:"S1. Qualified",amount:90000,weighted:9000,close:"May 22",stale:18,next:"Gave to Eddie to bring back to life"},
+  {name:"ICSC",id:55389466929,owner:"John Prachar",stage:"S1. Qualified",amount:70000,weighted:7000,close:"Jun 26",stale:2,next:"Schedule discovery call for use cases"},
+  {name:"James Hardie Industries (expansion)",id:28354339328,owner:"Patrick Coyne",stage:"S1. Qualified",amount:60000,weighted:6000,close:"May 29",stale:17,next:"Connect with Sophia in early Dec (stale)"},
+  {name:"ADTRAN Inc.",id:54061381769,owner:"Tony Frattaroli",stage:"S1. Qualified",amount:55000,weighted:5500,close:"May 15",stale:1,next:"Waiting on demo date from Analogiq"},
+  {name:"Altitude Sports (Tali Talent)",id:36858493227,owner:"John Prachar",stage:"S1. Qualified",amount:55000,weighted:5500,close:"Jun 27",stale:2,next:"Andreas to send intro to Yann"},
+  {name:"Oto Lawn (Ecom North)",id:45002345552,owner:"John Prachar",stage:"S1. Qualified",amount:50000,weighted:5000,close:"Jun 20",stale:26,next:"Gave to Eddie to revive — 26d silent"},
+  {name:"Owensboro Health / Jakala",id:55396488192,owner:"Ben Smyrlian",stage:"S1. Qualified",amount:45000,weighted:4500,close:"May 29",stale:2,next:"Jakala team demoed, sandbox next"},
+  {name:"Bausch & Lomb (SAP)",id:38847216270,owner:"John Prachar",stage:"S1. Qualified",amount:0,weighted:0,close:"Jun 19",stale:22,next:"On pause until fall — 22d silent"},
+  {name:"Bank of Nova Scotia (Direct Andrew)",id:47966158954,owner:"John Prachar",stage:"S0. Meeting Held",amount:160000,weighted:8000,close:"Jun 26",stale:26,next:"Demo with Tim — 26d silent"},
+  {name:"SickKids Hospital (Ecosystem)",id:43264134031,owner:"John Prachar",stage:"S0. Meeting Held",amount:100000,weighted:5000,close:"Jun 26",stale:26,next:"Issues with Sitecore — 26d silent"},
+  {name:"BOK Financial",id:55978739201,owner:"Eddie Brin",stage:"S0. Meeting Held",amount:0,weighted:0,close:"May 11",stale:8,next:"Chat set up for 2/12 re XM upgrade"},
+  {name:"lululemon",id:54263748974,owner:"John Prachar",stage:"S0. Meeting Held",amount:0,weighted:0,close:"Jun 26",stale:15,next:"3rd disco call attempt — no-shows"},
+  {name:"Spraying Systems Co.",id:54011027072,owner:"Eddie Brin",stage:"S0. Meeting Held",amount:0,weighted:0,close:"Apr 15",stale:8,next:"Using Sitecore 10.4 w/ heavy automation"},
+  {name:"AmerCareRoyal",id:51379584536,owner:"John Prachar",stage:"S0. Meeting Held",amount:0,weighted:0,close:"Jun 19",stale:26,next:"Gave to Eddie — left Contentful after WordPress"},
+  {name:"Synchrony",id:48799045427,owner:"John Prachar",stage:"S0. Meeting Held",amount:0,weighted:0,close:"Jun 26",stale:26,next:"Faizan to socialize and arrange demo"},
+  {name:"TELUS SMB Salesforce Transformation",id:45664149761,owner:"John Prachar",stage:"S0. Meeting Held",amount:0,weighted:0,close:"May 29",stale:3,next:"Meeting MD to discuss Uniform vs Vlocity"},
+  {name:"Mondelez International",id:43820318314,owner:"John Prachar",stage:"S0. Meeting Held",amount:0,weighted:0,close:"Jun 26",stale:26,next:"Intro from Valtech — vibe coding project"},
+  {name:"EL Tiempo Casa Editorial",id:40748497183,owner:"Ben Smyrlian",stage:"S0. Meeting Held",amount:0,weighted:0,close:"Jun 26",stale:10,next:"Asked Felipe for personalization update"},
+  {name:"Southern New Hampshire University",id:37023462419,owner:"John Prachar",stage:"S0. Meeting Held",amount:0,weighted:0,close:"Jun 19",stale:12,next:"Gave to Eddie — need ROI presentation"},
+  {name:"Blue Buffalo Co. (Nansen via TCC/M4)",id:36609610574,owner:"John Prachar",stage:"S0. Meeting Held",amount:0,weighted:0,close:"Jun 19",stale:26,next:"Meeting via Alex Martel (Vercel)"},
+];
+
+const stageClass = {
+  "S0. Meeting Held": "stage-s0",
+  "S1. Qualified": "stage-s1",
+  "S2. Validation": "stage-s2",
+  "S3. Proposal": "stage-s3",
+  "S4. Contract Negotiation": "stage-s4",
+  "S5. Close Execution": "stage-s5",
+};
+
+function fmt(n) { if(!n) return '<span style="color:var(--muted)">—</span>'; return '$' + n.toLocaleString(); }
+function staleTag(d) {
+  if(d >= 26) return `<span class="risk-stale">${d}d</span>`;
+  if(d >= 14) return `<span style="color:var(--orange);font-size:12px;">${d}d</span>`;
+  if(d >= 7) return `<span style="color:var(--yellow);font-size:12px;">${d}d</span>`;
+  return `<span style="color:var(--green);font-size:12px;">${d}d</span>`;
+}
+
+function renderDeals(filter) {
+  const filtered = filter ? deals.filter(d => d.stage === filter) : deals;
+  const tbody = document.getElementById('deal-tbody');
+  tbody.innerHTML = filtered.map(d => `
+    <tr>
+      <td><a href="https://app.hubspot.com/contacts/7739361/deal/${d.id}" target="_blank">${d.name}</a></td>
+      <td style="color:var(--muted2);white-space:nowrap;">${d.owner}</td>
+      <td><span class="stage-pill ${stageClass[d.stage]}">${d.stage}</span></td>
+      <td style="font-weight:600;">${fmt(d.amount)}</td>
+      <td style="color:var(--muted2);">${fmt(d.weighted)}</td>
+      <td style="white-space:nowrap;color:var(--muted2);">${d.close}</td>
+      <td style="white-space:nowrap;">${staleTag(d.stale)}</td>
+      <td><div class="next-step">${d.next}</div></td>
+    </tr>
+  `).join('');
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  const filterMap = {
+    all: null,
+    proposal: "S3. Proposal",
+    validation: "S2. Validation",
+    qualified: "S1. Qualified",
+    meeting: "S0. Meeting Held",
+  };
+  renderDeals(filterMap[tab]);
+}
+
+renderDeals(null);
+</script>
+</body>
+</html>
